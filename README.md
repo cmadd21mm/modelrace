@@ -1,10 +1,16 @@
 # ModelRace
 
-Race OpenAI-compatible chat models and compare latency, cost and answers in a local HTML report.
+**Run one prompt across several models.** Compare answers, response times and estimated costs from OpenAI-compatible endpoints in a local HTML report.
+
+[**Open the sample report →**](https://cmadd21mm.github.io/modelrace/sample.html) · [All tools](https://cmadd21mm.github.io/)
 
 **Node.js 24+** · Local HTML and JSON reports · No dependencies
 
-![ModelRace example](preview.png)
+![ModelRace walkthrough with sample data](demo.gif)
+
+**Try this** — Start with the offline race. When you switch to live endpoints, each receives the full prompt and can charge for its response.
+
+[View a still screenshot](preview.png)
 
 ## Run an offline race
 
@@ -34,6 +40,12 @@ For remote models, use HTTPS and set `keyEnv` to a dedicated variable name such 
 Requests run concurrently, once per model, with `max_tokens` set to 512 and a 90-second timeout. Elapsed time includes the full response. One trial is sensitive to cold starts and shared hardware. Errors are isolated per endpoint and produce a nonzero exit code after the report is saved.
 
 Set `input`, `output` and optionally `cached` in USD per million tokens. Missing cached rates use the input rate. Missing usage or rates show as unpriced. Estimates exclude non-token charges. Reports contain answers and model names. Model output can repeat the prompt. Keep the ignored `reports/` directory private.
+
+## Related tools
+
+[PromptCost](https://github.com/cmadd21mm/promptcost) · [MenuMeter](https://github.com/cmadd21mm/menumeter)
+
+If ModelRace helped you, consider starring this repository so others can find it.
 
 ## Contributing
 
