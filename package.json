@@ -1,0 +1,9 @@
+{
+  "name": "modelrace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node race.js --demo"
+  }
+}
