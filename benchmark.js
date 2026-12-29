@@ -33,7 +33,38 @@ export function summarize(rows) {
     p95Ms: n ? valid[Math.ceil(n * 0.95) - 1] : null,
   };
 }
-export async function benchmark(config, repeats = 4, request = fetch) {
+export function suiteChecks(rows) {
+  if (
+    !Array.isArray(rows) ||
+    !rows.length ||
+    rows.length > 100 ||
+    rows.some(
+      (t) =>
+        typeof t?.prompt !== "string" ||
+        !t.prompt.trim() ||
+        t.prompt.length > 10000 ||
+        typeof t.expected !== "string" ||
+        !t.expected.trim() ||
+        t.expected.length > 1000 ||
+        (t.category !== undefined && typeof t.category !== "string"),
+    )
+  )
+    throw Error("Use 1–100 prompt and expected text pairs.");
+  return rows.map(({ prompt, expected, category }) => ({
+    prompt,
+    expected,
+    category: category || "Exact",
+  }));
+}
+export async function benchmark(
+  config,
+  repeats = 4,
+  request = fetch,
+  suite = tasks,
+  stream = false,
+) {
+  const tasks = suiteChecks(suite);
+  config = config.map((r) => ({ ...r, stream }));
   validate(config, {});
   if (
     config.length !== 2 ||
@@ -53,6 +84,7 @@ export async function benchmark(config, repeats = 4, request = fetch) {
     temperature: 0,
     maxTokens: 32,
     timeoutMs: 90000,
+    stream,
   };
   const machine = {
     platform: os.platform(),
@@ -86,6 +118,7 @@ export async function benchmark(config, repeats = 4, request = fetch) {
     name,
     model,
     ...summarize(trials.filter((t) => t.endpoint === i)),
+    ...streamStats(trials.filter((t) => t.endpoint === i)),
   }));
   return {
     started,
@@ -103,6 +136,33 @@ export function benchmarkHTML(result) {
   const style = readFileSync(new URL("./report.css", import.meta.url), "utf8");
   const cell = (v) => "<td>" + escape(v) + "</td>";
   const time = (n) => (n == null ? "—" : n + " ms");
+  const speed = (x) => (Number.isFinite(x) ? x.toFixed(1) : "—");
+  const groups = [...new Set(tasks.map((t) => t.category || "Exact"))];
+  const overview =
+    '<section class="overview"><h2>Exact answers by task</h2><div class="overflow"><table><thead><tr><th>Category</th>' +
+    summaries.map((s) => "<th>" + escape(s.name) + "</th>").join("") +
+    "</tr></thead><tbody>" +
+    groups
+      .map(
+        (group) =>
+          "<tr>" +
+          cell(group) +
+          summaries
+            .map((s, i) => {
+              const items = trials.filter(
+                (t) =>
+                  t.endpoint === i &&
+                  (tasks[t.task].category || "Exact") === group,
+              );
+              return cell(
+                items.filter((t) => t.correct).length + " / " + items.length,
+              );
+            })
+            .join("") +
+          "</tr>",
+      )
+      .join("") +
+    "</tbody></table></div></section>";
   const rows = summaries
     .map(
       (s, i) =>
@@ -116,6 +176,15 @@ export function benchmarkHTML(result) {
         time(s.medianMs) +
         "</strong><small>Median · p95 " +
         time(s.p95Ms) +
+        (policy.stream
+          ? "<br>First text " +
+            time(s.medianFirstMs) +
+            "<br>" +
+            speed(s.medianTokensPerSecond) +
+            " tok/s end to end<br>" +
+            speed(s.medianReportedTPS) +
+            " tok/s reported generation"
+          : "") +
         '</small></div><div class="answer"><strong>' +
         s.correct +
         " / " +
@@ -131,10 +200,10 @@ export function benchmarkHTML(result) {
     .map(
       (t, i) =>
         "<h2>" +
-        escape(t.prompt) +
+        escape((t.category || "Exact") + " · " + t.prompt) +
         "</h2><p>Expected <mark>" +
         escape(t.expected) +
-        '</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody>' +
+        '</mark></p><div class="overflow"><table><thead><tr><th>Round</th><th>Endpoint</th><th>Time</th><th>First text</th><th>Tokens</th><th>Exact</th><th>Answer or error</th></tr></thead><tbody>' +
         trials
           .filter((r) => r.task === i)
           .map(
@@ -144,6 +213,8 @@ export function benchmarkHTML(result) {
                 r.round + 1,
                 r.name,
                 time(r.ms),
+                time(r.firstMs),
+                r.tokens ?? "—",
                 r.error ? "—" : r.correct ? "Yes" : "No",
                 r.error || r.answer,
               ]
@@ -166,6 +237,7 @@ export function benchmarkHTML(result) {
     policy.repeats +
     " trials</b><p>Serial runs · alternating order · one warm-up each</p></div>" +
     rows +
+    overview +
     "<footer>" +
     escape(
       [
@@ -177,7 +249,29 @@ export function benchmarkHTML(result) {
       ].join(" · "),
     ) +
     '<br>Full response times for completed requests, including wrong answers. Exact matches ignore outer whitespace only. Temperature 0, 32 token limit. A small sample is sensitive to caching and system load.</footer><section class="trials">' +
+    (policy.stream
+      ? "<p>First text is the first nonempty streamed content. End-to-end throughput includes prompt processing. Peak memory is process-wide across both resident models. Observed MLX peak (GB) · " +
+        speed(Math.max(...trials.map((t) => t.peakGB ?? -Infinity))) +
+        "</p>"
+      : "") +
     detail +
     "</section></main></html>"
   );
+}
+
+export function streamStats(trials) {
+  const median = (xs) =>
+    summarize(xs.filter(Number.isFinite).map((ms) => ({ ms }))).medianMs;
+  const complete = trials.filter((r) => !r.error);
+  const values = complete.filter((r) => r.peakGB != null).map((r) => r.peakGB);
+  return {
+    medianFirstMs: median(complete.map((t) => t.firstMs)),
+    medianTokensPerSecond: median(
+      complete.map((t) =>
+        t.tokens != null && t.ms > 0 ? (1000 * t.tokens) / t.ms : null,
+      ),
+    ),
+    medianReportedTPS: median(complete.map((t) => t.reportedTPS)),
+    processPeakGB: values.length ? Math.max(...values) : null,
+  };
 }

@@ -214,3 +214,20 @@ td:last-child {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
+.overview {
+  margin-top: 23px;
+}
+.overview td:last-child {
+  min-width: 70px;
+}
+.overview td {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.trials tr:hover {
+  background: #f9ffe9;
+}
+th {
+  white-space: nowrap;
+}

@@ -27,4 +27,12 @@ When the adapter prints ready, run this in another terminal at the repository ro
 node bench.js recording/endpoints.json 4
 ~~~
 
-The adapter listens only on 127.0.0.1, accepts 26 requests and exits. Use Ctrl-C if interrupted. Cold starts, competing workloads, model quantization and reply lengths affect elapsed time. A p95 over twelve completions is simply the slowest observed completion here.
+To repeat the newer [30-prompt run](streamed.json), start a fresh server with 122 as the request count. This records both streamed usage and first content arrival. Peak MLX memory is the high-water mark of the process with both models loaded, never a per-model footprint.
+
+~~~sh
+HF_HUB_OFFLINE=1 uv run --python 3.12 --with mlx-lm==0.32.2 --with mlx==0.33.0 python recording/serve.py "$models" 122
+# In the other terminal
+node bench.js recording/endpoints.json 2 --suite suite.json --stream
+~~~
+
+The adapter listens only on 127.0.0.1, accepts 26 requests by default and exits. Use Ctrl-C if interrupted. Cold starts, competing workloads, model quantization and reply lengths affect elapsed time. A p95 over twelve completions is simply the slowest observed completion here.

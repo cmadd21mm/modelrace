@@ -1,0 +1,152 @@
+[
+  {
+    "category": "Arithmetic",
+    "prompt": "Reply with only the decimal integer. What is 17 + 25?",
+    "expected": "42"
+  },
+  {
+    "category": "Arithmetic",
+    "prompt": "Reply with only the decimal integer. What is 12 × 9?",
+    "expected": "108"
+  },
+  {
+    "category": "Arithmetic",
+    "prompt": "Reply with only the decimal integer. What is 144 divided by 12?",
+    "expected": "12"
+  },
+  {
+    "category": "Arithmetic",
+    "prompt": "Reply with only the decimal integer. What is 17 squared?",
+    "expected": "289"
+  },
+  {
+    "category": "Arithmetic",
+    "prompt": "Reply with only the decimal integer. What is 15 percent of 240?",
+    "expected": "36"
+  },
+  {
+    "category": "Arithmetic",
+    "prompt": "Reply with only the decimal integer. What is the next prime after 23?",
+    "expected": "29"
+  },
+  {
+    "category": "Code",
+    "prompt": "What integer does this Python expression evaluate to? Reply with only the number. 2 ** 3 ** 2",
+    "expected": "512"
+  },
+  {
+    "category": "Code",
+    "prompt": "What integer does this Python expression evaluate to? Reply with only the number. sum(range(1, 5))",
+    "expected": "10"
+  },
+  {
+    "category": "Code",
+    "prompt": "What integer does this Python expression evaluate to? Reply with only the number. len(set([2,2,3]))",
+    "expected": "2"
+  },
+  {
+    "category": "Code",
+    "prompt": "What integer does this Python expression evaluate to? Reply with only the number. 7 // 3",
+    "expected": "2"
+  },
+  {
+    "category": "Code",
+    "prompt": "What integer does this Python expression evaluate to? Reply with only the number. len('apple'[1:4])",
+    "expected": "3"
+  },
+  {
+    "category": "Code",
+    "prompt": "What integer does this Python expression evaluate to? Reply with only the number. sum(i for i in range(8) if i % 2)",
+    "expected": "16"
+  },
+  {
+    "category": "JSON",
+    "prompt": "Read the JSON before | and return only the value at the path after |. Omit quotes. {\"id\":7,\"ok\":false} | id",
+    "expected": "7"
+  },
+  {
+    "category": "JSON",
+    "prompt": "Read the JSON before | and return only the value at the path after |. Omit quotes. {\"name\":\"Lea\",\"city\":\"Rome\"} | city",
+    "expected": "Rome"
+  },
+  {
+    "category": "JSON",
+    "prompt": "Read the JSON before | and return only the value at the path after |. Omit quotes. {\"items\":[5,8,9]} | items[1]",
+    "expected": "8"
+  },
+  {
+    "category": "JSON",
+    "prompt": "Read the JSON before | and return only the value at the path after |. Omit quotes. {\"team\":{\"lead\":\"Alex\"}} | team.lead",
+    "expected": "Alex"
+  },
+  {
+    "category": "JSON",
+    "prompt": "Read the JSON before | and return only the value at the path after |. Omit quotes. {\"t\":null} | t",
+    "expected": "null"
+  },
+  {
+    "category": "JSON",
+    "prompt": "Read the JSON before | and return only the value at the path after |. Omit quotes. {\"ok\":true,\"no\":false} | ok",
+    "expected": "true"
+  },
+  {
+    "category": "Instructions",
+    "prompt": "Reply with only the last word in this list without punctuation: copper, oak, river",
+    "expected": "river"
+  },
+  {
+    "category": "Instructions",
+    "prompt": "Output exactly the two-letter country code for Japan in uppercase. No explanation.",
+    "expected": "JP"
+  },
+  {
+    "category": "Instructions",
+    "prompt": "Write blue in uppercase. Output the word alone.",
+    "expected": "BLUE"
+  },
+  {
+    "category": "Instructions",
+    "prompt": "Repeat only the first character of cedar.",
+    "expected": "c"
+  },
+  {
+    "category": "Instructions",
+    "prompt": "Return the five letters of lemon in reverse order with no spaces.",
+    "expected": "nomel"
+  },
+  {
+    "category": "Instructions",
+    "prompt": "Return the middle letter of the word clock. No punctuation.",
+    "expected": "o"
+  },
+  {
+    "category": "Extraction",
+    "prompt": "Which color follows red in 'red blue green'? Return only the answer.",
+    "expected": "blue"
+  },
+  {
+    "category": "Extraction",
+    "prompt": "Extract the port from localhost:9001. Return only the answer.",
+    "expected": "9001"
+  },
+  {
+    "category": "Extraction",
+    "prompt": "From 'Item 12 weighs 3 kg' return the mass as an integer. Return only the answer.",
+    "expected": "3"
+  },
+  {
+    "category": "Extraction",
+    "prompt": "Which month number appears in 2024-07-19? Use two digits. Return only the answer.",
+    "expected": "07"
+  },
+  {
+    "category": "Extraction",
+    "prompt": "Return the email domain from sam@example.org. Return only the answer.",
+    "expected": "example.org"
+  },
+  {
+    "category": "Extraction",
+    "prompt": "Which name appears twice in Ava, Bo, Mia, Bo? Return only the answer.",
+    "expected": "Bo"
+  }
+]

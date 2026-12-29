@@ -4,7 +4,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from mlx_lm import generate, load
+from mlx_lm import generate, stream_generate, load
 
 config = json.loads(Path(__file__).with_name("endpoints.json").read_text())
 models = {r["model"]: load(Path(sys.argv[1]) / r["model"]) for r in config}
@@ -23,6 +23,22 @@ class Handler(BaseHTTPRequestHandler):
             prompt = tokenizer.apply_chat_template(
                 body["messages"], tokenize=False, add_generation_prompt=True
             )
+            if body.get("stream"):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+
+                def event(data):
+                    self.wfile.write(("data: " + json.dumps(data) + "\n\n").encode())
+                    self.wfile.flush()
+
+                for part in stream_generate(model, tokenizer, prompt=prompt, max_tokens=32):
+                    event({"choices": [{"delta": {"content": part.text}, "finish_reason": part.finish_reason}]})
+                event({"choices": [], "usage": {"completion_tokens": part.generation_tokens,
+                       "prompt_tokens": part.prompt_tokens, "generation_tps": part.generation_tps,
+                       "peak_memory_gb": part.peak_memory}})
+                self.wfile.write(b"data: [DONE]\n\n")
+                return
             answer = generate(model, tokenizer, prompt=prompt, max_tokens=32, verbose=False)
         except (ValueError, KeyError, TypeError):
             return self.send_error(400)
@@ -36,5 +52,5 @@ class Handler(BaseHTTPRequestHandler):
 with HTTPServer(("127.0.0.1", 18762), Handler) as server:
     server.timeout = 90
     print("ready", flush=True)
-    for _ in range(26):
+    for _ in range(int(sys.argv[2]) if len(sys.argv)>2 else 26):
         server.handle_request()

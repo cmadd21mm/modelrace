@@ -1,3 +1,4 @@
+import { readStream } from "./stream.js";
 import { readFileSync } from "node:fs";
 const styles = readFileSync(new URL("./report.css", import.meta.url), "utf8");
 export function validate(list, env) {
@@ -78,18 +79,33 @@ async function send(config, prompt, env, request, benchmark = false) {
             model: r.model,
             max_tokens: benchmark ? 32 : 512,
             ...(benchmark ? { temperature: 0 } : {}),
-            stream: false,
+            stream: benchmark && r.stream === true,
+            ...(benchmark && r.stream === true
+              ? { stream_options: { include_usage: true } }
+              : {}),
             messages: [{ role: "user", content: prompt }],
           }),
         });
         if (!res.ok) return { ...result, error: "HTTP " + res.status };
-        const json = await res.json();
+        const streamed = benchmark && r.stream === true;
+        const json = streamed ? await readStream(res, start) : await res.json();
         const answer = json.choices?.[0]?.message?.content;
         if (typeof answer !== "string" || !answer.trim())
           return { ...result, error: "Missing text response" };
         return {
           ...result,
           answer,
+          ...(streamed
+            ? {
+                firstMs: json.firstMs,
+                reportedTPS: Number.isFinite(json.usage?.generation_tps)
+                  ? json.usage.generation_tps
+                  : null,
+                peakGB: Number.isFinite(json.usage?.peak_memory_gb)
+                  ? json.usage.peak_memory_gb
+                  : null,
+              }
+            : {}),
           ms: Math.round(performance.now() - start),
           tokens:
             Number.isSafeInteger(json.usage?.completion_tokens) &&

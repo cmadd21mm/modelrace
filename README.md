@@ -1,5 +1,31 @@
 # ModelRace
 
+## Streaming results on Apple silicon
+
+[Read the 30-prompt report](https://cmadd21mm.github.io/modelrace/streamed.html) · [Inspect the 120 measurements](recording/streamed.json) · [Repeat the run](recording/README.md)
+
+| SmolLM2 | First text | Full response | p95 response | End-to-end tokens/s | Exact answers |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 135M 8-bit | 23 ms | 85 ms | 161 ms | 192.8 | 0/60 |
+| 360M 6-bit | 31 ms | 65.5 ms | 145 ms | 126.9 | 2/60 |
+
+All columns except p95 and counts are medians. The smaller model started responding sooner yet took longer to finish. More output tokens per second can still mean a longer wait for a verbose answer. Both models often supplied explanations when the caller needed a single value. Only one of the 30 distinct prompts produced an exact match, on both repetitions for the larger model. This tests strict output contracts on very small models with a 32-token limit. It cannot rank overall reasoning ability.
+
+## Run your own suite
+
+~~~sh
+node bench.js --discover > local.json
+# Review the output and retain exactly two local chat models.
+node bench.js local.json 2 --suite suite.json --stream
+node bench.js --compare reports/earlier.json reports/later.json
+~~~
+
+Discovery reads model lists on loopback ports 11434 and 1234. Check that both models are chat-capable and the servers run locally. The [suite](suite.json) has six tasks each for arithmetic, code reading, JSON extraction, instructions and plain text extraction. Supply 1–100 objects with prompt, expected and optional category. Expected answers are text and never executed. Replace suite.json with a smaller set to reduce calls. Two repetitions of 30 prompts across two endpoints require 122 requests including warm-ups.
+
+Streaming requires Chat Completions SSE with a final [DONE] marker. First text measures the first nonempty content delta observed by the client. A server may buffer multiple tokens. End-to-end throughput divides reported completion tokens by total elapsed seconds, including prompt processing. The optional adapter also reports its own generation rate. Missing usage stays blank. Omit --stream for non-streaming servers. Comparison requires matching models, prompts and settings. Review system load and machine metadata separately.
+
+## Original three-prompt run
+
 [Read a measured local run](https://cmadd21mm.github.io/modelrace/benchmark.html) · [Inspect all 24 trials and both warm-ups](recording/trials.json) · [Reproduce the setup](recording/README.md)
 
 Two local models answered the same three prompts four times each. Both returned 17 + 25 = 42 when asked for just the integer. The math is right. A program expecting a single integer would reject both responses.
