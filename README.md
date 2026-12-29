@@ -11,7 +11,7 @@ npm run demo
 
 The [offline example](https://cmadd21mm.github.io/modelrace/sample.html) shows two answers and an HTTP 429. Its timings, models and answers are fictional. The test suite also runs the CLI against a loopback HTTP server to check partial failures.
 
-![Two responses and one rate-limited endpoint](preview.png)
+![ModelRace timing report with two responses and one failed request](preview.png)
 
 ## Compare your own endpoints
 
@@ -29,4 +29,4 @@ Requests run concurrently, once per model, with `max_tokens` set to 512 and a 90
 
 Set `input`, `output` and optionally `cached` in USD per million tokens. Missing cached rates use the input rate. Missing usage or rates show as unpriced. Estimates exclude non-token charges. Reports contain answers and model names. Model output can repeat the prompt. Keep the ignored `reports/` directory private.
 
-The fastest label requires at least two answers. The tool measures elapsed time to the full response. It does not score correctness. A failed request gives no information about billing.
+Rows stay in configuration order. The longest completed request fills the timing bar and shorter bars use the same scale. The fastest label requires at least two answers. The tool measures elapsed time to the full response. It does not score correctness. A failed request gives no information about billing.

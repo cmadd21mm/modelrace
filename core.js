@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+const styles = readFileSync(new URL("./report.css", import.meta.url), "utf8");
 export function validate(list, env) {
   if (!Array.isArray(list) || list.length < 2 || list.length > 8)
     throw Error("Choose 2–8 endpoints.");
@@ -114,24 +116,29 @@ export function report(results, demo = false) {
   const completed = results.filter((r) => !r.error);
   const fastest =
     completed.length > 1 ? Math.min(...completed.map((r) => r.ms)) : null;
+  const longest = Math.max(1, ...completed.map((r) => r.ms));
+  function lane(r, i) {
+    const number = String(i + 1).padStart(2, "0");
+    const best = fastest !== null && r.ms === fastest;
+    const time = (r.ms / 1000).toFixed(2);
+    const progress = r.error ? 0 : (100 * r.ms) / longest;
+    const details = r.error
+      ? "<p class='failure'>No text returned. Billing status unknown.</p>"
+      : `<div class="track"><i style="width:${progress}%"></i></div><small>${escape(r.tokens ?? "Unknown")} output tokens · ${escape(r.finish ?? "finish reason unavailable")}</small>`;
+    return `<article class="${r.error ? "failed" : ""}">
+   <span class="position">${number}</span>
+   <div class="entry"><h2>${escape(r.name)}</h2><small>${escape(r.model)}</small></div>
+   <div class="result"><div><strong>${r.error ? escape(r.error) : time + " s"}</strong>${best ? "<mark>Fastest</mark>" : ""}</div>${details}</div>
+   <div class="answer">${r.error ? "<small>Response unavailable</small>" : `<pre>${escape(r.answer)}</pre><small>Estimated cost · ${r.usd == null ? "Unpriced" : "$" + r.usd.toFixed(6)}</small>`}</div></article>`;
+  }
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<title>ModelRace · Comparison</title><style>
-*{box-sizing:border-box}body{background:#f5f4ee;color:#21241f;margin:0;font:16px/1.55 system-ui}main{max-width:1450px;margin:auto;padding:5vw}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{font-size:21px;font-weight:720;letter-spacing:-.04em}small{font:12px ui-monospace,monospace;color:#565951;letter-spacing:0}
-h1{font:normal clamp(36px,5vw,60px)/1.1 Georgia,serif;letter-spacing:-.055em;margin:40px 0 20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:18px}
-article{background:#fff;border-radius:12px;padding:25px;box-shadow:0 8px 30px #282b1d08;min-width:0;overflow-wrap:anywhere}h2{margin:0;font-size:22px;letter-spacing:-.035em}strong{font-size:34px;letter-spacing:-.05em}aside{margin:22px 0 12px}mark{background:#deee97;padding:5px 11px;border-radius:20px;font-size:12px}pre{font:16px/1.75 system-ui;white-space:pre-wrap;border-top:1px solid #2221;padding-top:20px}footer{margin:26px 0;color:#4c514b;font-size:14px}
-</style></head><body><main><header>⚑ ModelRace<small>${demo ? "OFFLINE EXAMPLE · FICTIONAL DATA" : "LOCAL REPORT · " + new Date().toISOString()}</small></header>
-<h1>${completed.length} of ${results.length} endpoints returned text</h1>
-${demo ? "<p>Sample prompt · Explain a solar eclipse to a ten-year-old.</p>" : ""}
-<div class="grid">${results
-    .map(
-      (
-        r,
-      ) => `<article><div class="row"><h2>${escape(r.name)}</h2>${fastest !== null && r.ms === fastest ? "<mark>Fastest</mark>" : ""}</div><small>${escape(r.model)}</small>
-${r.error ? `<p><b>${escape(r.error)}</b></p><p>No text returned. Billing status unknown.</p>` : `<aside class="row"><strong>${(r.ms / 1000).toFixed(2)} s</strong><b>${r.usd == null ? "Unpriced" : "$" + r.usd.toFixed(6)}</b></aside><small>${escape(r.tokens ?? "Unknown")} output tokens · ${escape(r.finish ?? "finish reason unavailable")}</small><pre>${escape(r.answer)}</pre>`}</article>`,
-    )
-    .join("")}</div>
-<footer>Time to complete response · One concurrent request per model · Estimated text costs from configured rates. Keep this report private if answers contain sensitive information.</footer></main></body></html>`;
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+  <title>ModelRace · Timing report</title><style>${styles}</style></head><body><main>
+  <header><h1><i aria-hidden="true"></i>ModelRace</h1><span>${demo ? "Offline example · Fictional data" : "Local report · " + new Date().toISOString()}</span></header>
+  <div class="summary"><b>${completed.length} of ${results.length} endpoints returned text</b>
+  ${demo ? "<p>Explain a solar eclipse to a ten-year-old.</p>" : ""}</div>
+  <section aria-label="Results in configuration order">
+  <div class="head"><span>No.</span><span>Endpoint</span><span>Full response time</span><span>Response &amp; cost</span></div>
+  ${results.map(lane).join("")}</section>
+  <footer>One concurrent request per endpoint. Bars compare elapsed time against the longest completed response. Costs use configured token rates. Keep private if answers contain sensitive information.</footer></main></body></html>`;
 }
