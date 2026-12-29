@@ -82,9 +82,16 @@ export async function run(config, prompt, env, request = fetch) {
           ...result,
           answer,
           ms: Math.round(performance.now() - start),
-          tokens: json.usage?.completion_tokens ?? null,
+          tokens:
+            Number.isSafeInteger(json.usage?.completion_tokens) &&
+            json.usage.completion_tokens >= 0
+              ? json.usage.completion_tokens
+              : null,
           usd: cost(r, json.usage),
-          finish: json.choices[0].finish_reason,
+          finish:
+            typeof json.choices[0].finish_reason === "string"
+              ? json.choices[0].finish_reason
+              : null,
         };
       } catch (e) {
         return {
@@ -104,23 +111,26 @@ const escape = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 export function report(results, demo = false) {
-  const fastest = Math.min(...results.filter((r) => !r.error).map((r) => r.ms));
+  const completed = results.filter((r) => !r.error);
+  const fastest =
+    completed.length > 1 ? Math.min(...completed.map((r) => r.ms)) : null;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>ModelRace · Comparison</title><style>
 *{box-sizing:border-box}body{background:#f5f4ee;color:#21241f;margin:0;font:16px/1.55 system-ui}main{max-width:1450px;margin:auto;padding:5vw}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{font-size:21px;font-weight:720;letter-spacing:-.04em}small{font:12px ui-monospace,monospace;color:#565951;letter-spacing:0}
-h1{font:normal clamp(44px,6vw,80px)/1.1 Georgia,serif;letter-spacing:-.055em;margin:52px 0 32px}
+h1{font:normal clamp(36px,5vw,60px)/1.1 Georgia,serif;letter-spacing:-.055em;margin:40px 0 20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr));gap:18px}
-article{background:#fff;border-radius:24px;padding:25px;box-shadow:0 8px 30px #282b1d08;min-width:0;overflow-wrap:anywhere}h2{margin:0;font-size:22px;letter-spacing:-.035em}strong{font-size:34px;letter-spacing:-.05em}aside{margin:22px 0 12px}mark{background:#deee97;padding:5px 11px;border-radius:20px;font-size:12px}pre{font:16px/1.75 system-ui;white-space:pre-wrap;border-top:1px solid #2221;padding-top:20px}footer{margin:26px 0;color:#4c514b;font-size:14px}
+article{background:#fff;border-radius:12px;padding:25px;box-shadow:0 8px 30px #282b1d08;min-width:0;overflow-wrap:anywhere}h2{margin:0;font-size:22px;letter-spacing:-.035em}strong{font-size:34px;letter-spacing:-.05em}aside{margin:22px 0 12px}mark{background:#deee97;padding:5px 11px;border-radius:20px;font-size:12px}pre{font:16px/1.75 system-ui;white-space:pre-wrap;border-top:1px solid #2221;padding-top:20px}footer{margin:26px 0;color:#4c514b;font-size:14px}
 </style></head><body><main><header>⚑ ModelRace<small>${demo ? "OFFLINE EXAMPLE · FICTIONAL DATA" : "LOCAL REPORT · " + new Date().toISOString()}</small></header>
-<h1>One prompt, ${results.length} responses.</h1>
+<h1>${completed.length} of ${results.length} endpoints returned text</h1>
+${demo ? "<p>Sample prompt · Explain a solar eclipse to a ten-year-old.</p>" : ""}
 <div class="grid">${results
     .map(
       (
         r,
-      ) => `<article><div class="row"><h2>${escape(r.name)}</h2>${r.ms === fastest ? "<mark>Fastest</mark>" : ""}</div><small>${escape(r.model)}</small>
-${r.error ? `<p>${escape(r.error)}</p>` : `<aside class="row"><strong>${(r.ms / 1000).toFixed(2)} s</strong><b>${r.usd == null ? "Unpriced" : "$" + r.usd.toFixed(6)}</b></aside><small>${escape(r.tokens ?? "Unknown")} output tokens · ${escape(r.finish ?? "complete")}</small><pre>${escape(r.answer)}</pre>`}</article>`,
+      ) => `<article><div class="row"><h2>${escape(r.name)}</h2>${fastest !== null && r.ms === fastest ? "<mark>Fastest</mark>" : ""}</div><small>${escape(r.model)}</small>
+${r.error ? `<p><b>${escape(r.error)}</b></p><p>No text returned. Billing status unknown.</p>` : `<aside class="row"><strong>${(r.ms / 1000).toFixed(2)} s</strong><b>${r.usd == null ? "Unpriced" : "$" + r.usd.toFixed(6)}</b></aside><small>${escape(r.tokens ?? "Unknown")} output tokens · ${escape(r.finish ?? "finish reason unavailable")}</small><pre>${escape(r.answer)}</pre>`}</article>`,
     )
     .join("")}</div>
 <footer>Time to complete response · One concurrent request per model · Estimated text costs from configured rates. Keep this report private if answers contain sensitive information.</footer></main></body></html>`;
