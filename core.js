@@ -53,6 +53,12 @@ export function cost(rate, u) {
 }
 export async function run(config, prompt, env, request = fetch) {
   validate(config, env);
+  return send(config, prompt, env, request);
+}
+export async function trial(endpoint, prompt, env, request = fetch) {
+  return (await send([endpoint], prompt, env, request, true))[0];
+}
+async function send(config, prompt, env, request, benchmark = false) {
   if (!prompt.trim() || prompt.length > 100000)
     throw Error("Provide 1–100,000 prompt characters on stdin.");
   return Promise.all(
@@ -70,7 +76,8 @@ export async function run(config, prompt, env, request = fetch) {
           },
           body: JSON.stringify({
             model: r.model,
-            max_tokens: 512,
+            max_tokens: benchmark ? 32 : 512,
+            ...(benchmark ? { temperature: 0 } : {}),
             stream: false,
             messages: [{ role: "user", content: prompt }],
           }),
@@ -107,7 +114,7 @@ export async function run(config, prompt, env, request = fetch) {
     }),
   );
 }
-const escape = (s) =>
+export const escape = (s) =>
   String(s)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")

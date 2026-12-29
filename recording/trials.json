@@ -1,0 +1,390 @@
+{
+  "started": "2026-12-29T05:38:50.303Z",
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M2 Max",
+    "logicalCPUs": 12,
+    "memoryGiB": 96,
+    "node": "v26.9.0"
+  },
+  "policy": {
+    "repeats": 4,
+    "order": "Serial, alternating first endpoint within each prompt",
+    "warmup": "One excluded request per endpoint",
+    "temperature": 0,
+    "maxTokens": 32,
+    "timeoutMs": 90000
+  },
+  "warmupPrompt": "Reply only with OK.",
+  "warmups": [
+    {
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "I'm sorry for any misunderstanding, but as a chatbot, I don't have the capability to reply to messages or provide responses in the form of text.",
+      "ms": 1613,
+      "tokens": null,
+      "usd": null,
+      "finish": null
+    },
+    {
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "I'm sorry for any misunderstanding, but as an AI, I don't have the ability to respond with a specific text or message. I'm designed to provide",
+      "ms": 215,
+      "tokens": null,
+      "usd": null,
+      "finish": null
+    }
+  ],
+  "tasks": [
+    {
+      "prompt": "Reply with only the decimal integer. What is 17 + 25?",
+      "expected": "42"
+    },
+    {
+      "prompt": "Return only the last word in this list, without punctuation: copper, oak, river",
+      "expected": "river"
+    },
+    {
+      "prompt": "Output exactly the two-letter country code for Japan in uppercase. No explanation.",
+      "expected": "JP"
+    }
+  ],
+  "trials": [
+    {
+      "task": 0,
+      "round": 0,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "17 + 25 = 42",
+      "ms": 55,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 0,
+      "round": 0,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "17 + 25 = 42",
+      "ms": 62,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 0,
+      "round": 1,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "17 + 25 = 42",
+      "ms": 63,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 0,
+      "round": 1,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "17 + 25 = 42",
+      "ms": 52,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 0,
+      "round": 2,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "17 + 25 = 42",
+      "ms": 54,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 0,
+      "round": 2,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "17 + 25 = 42",
+      "ms": 65,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 0,
+      "round": 3,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "17 + 25 = 42",
+      "ms": 65,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 0,
+      "round": 3,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "17 + 25 = 42",
+      "ms": 60,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 1,
+      "round": 0,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "river",
+      "ms": 33,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": true
+    },
+    {
+      "task": 1,
+      "round": 0,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "Copper, oak, river",
+      "ms": 42,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 1,
+      "round": 1,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "Copper, oak, river",
+      "ms": 45,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 1,
+      "round": 1,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "river",
+      "ms": 37,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": true
+    },
+    {
+      "task": 1,
+      "round": 2,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "river",
+      "ms": 37,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": true
+    },
+    {
+      "task": 1,
+      "round": 2,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "Copper, oak, river",
+      "ms": 46,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 1,
+      "round": 3,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "Copper, oak, river",
+      "ms": 46,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 1,
+      "round": 3,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "river",
+      "ms": 43,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": true
+    },
+    {
+      "task": 2,
+      "round": 0,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "Hangul: 서로 유지된 서울적 세�",
+      "ms": 145,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 2,
+      "round": 0,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "JAPAN.",
+      "ms": 49,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 2,
+      "round": 1,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "JAPAN.",
+      "ms": 49,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 2,
+      "round": 1,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "Hangul: 서로 유지된 서울적 세�",
+      "ms": 119,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 2,
+      "round": 2,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "Hangul: 서로 유지된 서울적 세�",
+      "ms": 116,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 2,
+      "round": 2,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "JAPAN.",
+      "ms": 49,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 2,
+      "round": 3,
+      "endpoint": 1,
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "answer": "JAPAN.",
+      "ms": 53,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    },
+    {
+      "task": 2,
+      "round": 3,
+      "endpoint": 0,
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "answer": "Hangul: 서로 유지된 서울적 세�",
+      "ms": 131,
+      "tokens": null,
+      "usd": null,
+      "finish": null,
+      "correct": false
+    }
+  ],
+  "summaries": [
+    {
+      "name": "135M",
+      "model": "SmolLM2-135M-Instruct-8bit",
+      "attempts": 12,
+      "failures": 0,
+      "correct": 0,
+      "medianMs": 54.5,
+      "p95Ms": 145
+    },
+    {
+      "name": "360M",
+      "model": "SmolLM2-360M-Instruct-6bit",
+      "attempts": 12,
+      "failures": 0,
+      "correct": 4,
+      "medianMs": 49,
+      "p95Ms": 65
+    }
+  ]
+}

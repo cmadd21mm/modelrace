@@ -185,3 +185,32 @@ footer {
     print-color-adjust: exact;
   }
 }
+
+.trials h2 {
+  margin: 32px 0 12px;
+}
+.overflow {
+  overflow: auto;
+  margin-top: 14px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  background: white;
+}
+td,
+th {
+  padding: 10px 14px;
+  border-bottom: 1px solid #dededb;
+  vertical-align: top;
+}
+th {
+  background: #171819;
+  color: white;
+}
+td:last-child {
+  min-width: 200px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
